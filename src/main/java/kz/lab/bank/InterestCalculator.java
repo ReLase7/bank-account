@@ -13,7 +13,7 @@ public class InterestCalculator {
     static final BigDecimal TIER_2 = Money.of(1_000_000);
 
     public BigDecimal annualRate(BigDecimal balance) {
-        if (balance.compareTo(TIER_1) < 0) {
+        if (balance.compareTo(TIER_1) <= 0) {
             return new BigDecimal("0.10");
         }
         if (balance.compareTo(TIER_2) < 0) {
