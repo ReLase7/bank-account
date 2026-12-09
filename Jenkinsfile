@@ -80,6 +80,12 @@ pipeline {
                 // failed tests do not fail Maven -> junit marks the build UNSTABLE
                 mvn '-Pregression verify'
             }
+            post {
+                always {
+                    // recorded inside the stage -> Stage View shows which stage caught the regression
+                    junit testResults: 'target/surefire-reports/*.xml, target/failsafe-reports/*.xml', allowEmptyResults: true
+                }
+            }
         }
 
         stage('Quality') {
@@ -108,6 +114,11 @@ pipeline {
                     steps {
                         mvn '-Pui surefire:test -Djacoco.skip=true -Dsurefire.reports=target/ui-reports'
                     }
+                    post {
+                        always {
+                            junit testResults: 'target/ui-reports/*.xml', allowEmptyResults: true
+                        }
+                    }
                 }
                 stage('Mutation (PIT)') {
                     steps {
@@ -120,8 +131,7 @@ pipeline {
 
     post {
         always {
-            junit testResults: 'target/surefire-reports/*.xml, target/failsafe-reports/*.xml, target/ui-reports/*.xml',
-                  allowEmptyResults: true
+            // test results are recorded inside the Smoke / Regression / UI stages
             recordCoverage(tools: [[parser: 'JACOCO',
                                     pattern: 'target/site/jacoco/jacoco.xml, target/site/jacoco-it/jacoco.xml']],
                            id: 'jacoco', name: 'JaCoCo coverage',
