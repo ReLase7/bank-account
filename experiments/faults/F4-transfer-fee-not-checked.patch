@@ -1,0 +1,13 @@
+diff --git a/src/main/java/kz/lab/bank/AccountService.java b/src/main/java/kz/lab/bank/AccountService.java
+index 7977e06..dc2f1f7 100644
+--- a/src/main/java/kz/lab/bank/AccountService.java
++++ b/src/main/java/kz/lab/bank/AccountService.java
+@@ -76,7 +76,7 @@ public class AccountService {
+         to.ensureActive();
+ 
+         BigDecimal fee = feeCalculator.transferFee(value, from.getOwner().equalsIgnoreCase(to.getOwner()));
+-        BigDecimal total = value.add(fee);
++        BigDecimal total = value;
+         if (from.getBalance().compareTo(total) < 0) {
+             throw new InsufficientFundsException("Insufficient funds on " + fromId + " (need " + total + ")");
+         }

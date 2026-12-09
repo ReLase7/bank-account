@@ -1,0 +1,251 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>kz.lab</groupId>
+  <artifactId>bank-account</artifactId>
+  <version>1.0</version>
+  <name>Bank Account (Lab 15, variant 10)</name>
+
+  <properties>
+    <maven.compiler.release>21</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+
+    <junit.version>5.12.2</junit.version>
+    <assertj.version>3.27.3</assertj.version>
+    <selenium.version>4.54.0</selenium.version>
+    <allure.version>2.29.1</allure.version>
+    <jacoco.version>0.8.14</jacoco.version>
+    <pitest.version>1.30.1</pitest.version>
+    <pitest.junit5.version>1.2.3</pitest.junit5.version>
+    <surefire.version>3.5.3</surefire.version>
+
+    <!-- Variant 10: failing tests are re-run 2 times -->
+    <rerun.count>2</rerun.count>
+    <!-- A failed test must not fail Maven: Jenkins junit step marks the build UNSTABLE -->
+    <maven.test.failure.ignore>true</maven.test.failure.ignore>
+
+    <!-- Test selection (overridden by profiles) -->
+    <surefire.groups></surefire.groups>
+    <surefire.excludedGroups>ui</surefire.excludedGroups>
+    <skipITs>false</skipITs>
+    <surefire.reports>${project.build.directory}/surefire-reports</surefire.reports>
+
+    <!-- SonarQube -->
+    <sonar.projectKey>bank-account</sonar.projectKey>
+    <sonar.projectName>Bank Account</sonar.projectName>
+    <sonar.coverage.jacoco.xmlReportPaths>
+      ${project.build.directory}/site/jacoco/jacoco.xml,${project.build.directory}/site/jacoco-it/jacoco.xml
+    </sonar.coverage.jacoco.xmlReportPaths>
+    <sonar.coverage.exclusions>**/web/BankWebApp.java</sonar.coverage.exclusions>
+  </properties>
+
+  <dependencyManagement>
+    <dependencies>
+      <dependency>
+        <groupId>org.junit</groupId>
+        <artifactId>junit-bom</artifactId>
+        <version>${junit.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
+
+  <dependencies>
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.assertj</groupId>
+      <artifactId>assertj-core</artifactId>
+      <version>${assertj.version}</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.seleniumhq.selenium</groupId>
+      <artifactId>selenium-java</artifactId>
+      <version>${selenium.version}</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>io.qameta.allure</groupId>
+      <artifactId>allure-junit5</artifactId>
+      <version>${allure.version}</version>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <version>3.14.0</version>
+      </plugin>
+
+      <!-- JaCoCo: coverage for unit tests (Surefire) and integration tests (Failsafe) -->
+      <plugin>
+        <groupId>org.jacoco</groupId>
+        <artifactId>jacoco-maven-plugin</artifactId>
+        <version>${jacoco.version}</version>
+        <executions>
+          <execution>
+            <id>prepare-agent</id>
+            <goals><goal>prepare-agent</goal></goals>
+          </execution>
+          <execution>
+            <id>report</id>
+            <phase>test</phase>
+            <goals><goal>report</goal></goals>
+          </execution>
+          <execution>
+            <id>prepare-agent-it</id>
+            <goals><goal>prepare-agent-integration</goal></goals>
+          </execution>
+          <execution>
+            <id>report-it</id>
+            <phase>post-integration-test</phase>
+            <goals><goal>report-integration</goal></goals>
+          </execution>
+        </executions>
+      </plugin>
+
+      <!-- Unit tests: selected by JUnit 5 @Tag through groups / excludedGroups -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>${surefire.version}</version>
+        <configuration>
+          <groups>${surefire.groups}</groups>
+          <excludedGroups>${surefire.excludedGroups}</excludedGroups>
+          <rerunFailingTestsCount>${rerun.count}</rerunFailingTestsCount>
+          <reportsDirectory>${surefire.reports}</reportsDirectory>
+          <excludes>
+            <exclude>**/*IT.java</exclude>
+          </excludes>
+          <systemPropertyVariables>
+            <allure.results.directory>${project.build.directory}/allure-results</allure.results.directory>
+          </systemPropertyVariables>
+        </configuration>
+      </plugin>
+
+      <!-- Integration tests: classes ending with IT, integration-test phase -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-failsafe-plugin</artifactId>
+        <version>${surefire.version}</version>
+        <configuration>
+          <skipITs>${skipITs}</skipITs>
+          <testFailureIgnore>true</testFailureIgnore>
+          <rerunFailingTestsCount>${rerun.count}</rerunFailingTestsCount>
+          <excludedGroups>ui</excludedGroups>
+        </configuration>
+        <executions>
+          <execution>
+            <goals>
+              <goal>integration-test</goal>
+              <goal>verify</goal>
+            </goals>
+          </execution>
+        </executions>
+      </plugin>
+
+      <!-- PIT mutation testing (Nightly stage) -->
+      <plugin>
+        <groupId>org.pitest</groupId>
+        <artifactId>pitest-maven</artifactId>
+        <version>${pitest.version}</version>
+        <dependencies>
+          <dependency>
+            <groupId>org.pitest</groupId>
+            <artifactId>pitest-junit5-plugin</artifactId>
+            <version>${pitest.junit5.version}</version>
+          </dependency>
+        </dependencies>
+        <configuration>
+          <targetClasses>
+            <param>kz.lab.bank.*</param>
+          </targetClasses>
+          <excludedClasses>
+            <param>kz.lab.bank.web.*</param>
+          </excludedClasses>
+          <targetTests>
+            <param>kz.lab.bank.*Test</param>
+          </targetTests>
+          <excludedGroups>
+            <param>ui</param>
+          </excludedGroups>
+          <outputFormats>
+            <param>HTML</param>
+            <param>XML</param>
+          </outputFormats>
+          <fullMutationMatrix>true</fullMutationMatrix>
+          <timestampedReports>false</timestampedReports>
+        </configuration>
+      </plugin>
+
+      <plugin>
+        <groupId>org.sonarsource.scanner.maven</groupId>
+        <artifactId>sonar-maven-plugin</artifactId>
+        <version>5.7.0.6970</version>
+      </plugin>
+
+      <!-- Runs the web application: mvn exec:java -->
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>exec-maven-plugin</artifactId>
+        <version>3.5.0</version>
+        <configuration>
+          <mainClass>kz.lab.bank.web.BankWebApp</mainClass>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+
+  <profiles>
+    <!-- Smoke: only @Tag("smoke"), no integration tests -->
+    <profile>
+      <id>smoke</id>
+      <properties>
+        <surefire.groups>smoke</surefire.groups>
+        <surefire.excludedGroups>ui</surefire.excludedGroups>
+        <skipITs>true</skipITs>
+      </properties>
+    </profile>
+
+    <!-- Regression: all unit tests + integration tests (default behaviour, named explicitly) -->
+    <profile>
+      <id>regression</id>
+      <properties>
+        <surefire.groups></surefire.groups>
+        <surefire.excludedGroups>ui</surefire.excludedGroups>
+        <skipITs>false</skipITs>
+      </properties>
+    </profile>
+
+    <!-- UI: Selenium WebDriver + Allure tests only -->
+    <profile>
+      <id>ui</id>
+      <properties>
+        <surefire.groups>ui</surefire.groups>
+        <surefire.excludedGroups></surefire.excludedGroups>
+        <skipITs>true</skipITs>
+      </properties>
+    </profile>
+
+    <!-- Full: everything, including UI -->
+    <profile>
+      <id>full</id>
+      <properties>
+        <surefire.groups></surefire.groups>
+        <surefire.excludedGroups></surefire.excludedGroups>
+        <skipITs>false</skipITs>
+      </properties>
+    </profile>
+  </profiles>
+</project>

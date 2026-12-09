@@ -1,0 +1,12 @@
+diff --git a/src/main/java/kz/lab/bank/FeeCalculator.java b/src/main/java/kz/lab/bank/FeeCalculator.java
+index 7e78716..4fd741e 100644
+--- a/src/main/java/kz/lab/bank/FeeCalculator.java
++++ b/src/main/java/kz/lab/bank/FeeCalculator.java
+@@ -20,6 +20,6 @@ public class FeeCalculator {
+             return Money.of(0);
+         }
+         BigDecimal fee = value.multiply(RATE).setScale(2, RoundingMode.HALF_UP);
+-        return fee.min(MAX_FEE);
++        return fee;
+     }
+ }

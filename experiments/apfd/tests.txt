@@ -1,0 +1,11 @@
+# 10 tests from the regression suite, in their original order (Class#method)
+AccountTest#depositIncreasesBalance
+AccountTest#withdrawWholeBalanceIsAllowed
+AccountTest#withdrawMoreThanBalanceIsRejected
+FeeCalculatorTest#smallTransferIsFree
+FeeCalculatorTest#feeIsHalfPercentFromThreshold
+FeeCalculatorTest#feeIsCappedAtMaximum
+InterestCalculatorTest#secondTierGetsTwelvePercent
+DailyLimitPolicyTest#limitResetsOnNextDay
+AccountServiceTest#transferNeedsMoneyForFeeToo
+AccountServiceTest#transferMovesMoneyAndChargesFee

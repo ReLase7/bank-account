@@ -1,0 +1,22 @@
+diff --git a/src/test/java/kz/lab/bank/TransferFeeFlakyTest.java b/src/test/java/kz/lab/bank/TransferFeeFlakyTest.java
+index 8988647..82a1c39 100644
+--- a/src/test/java/kz/lab/bank/TransferFeeFlakyTest.java
++++ b/src/test/java/kz/lab/bank/TransferFeeFlakyTest.java
+@@ -8,14 +8,14 @@ import java.util.Random;
+ import static kz.lab.bank.Money.of;
+ import static org.assertj.core.api.Assertions.assertThat;
+ 
+-/** FLAKY on purpose (stage 7): random test data without a fixed seed. */
++/** Fixed (stage 7): the random generator has a fixed seed and the data range matches the rule under test. */
+ @Tag("regression")
+ class TransferFeeFlakyTest {
+-    private final Random random = new Random();
++    private final Random random = new Random(42);   // fixed seed -> reproducible data
+ 
+     @Test
+     void smallRandomTransferIsFree() {
+-        long amount = 1 + random.nextInt(40_000);   // ~50% of runs >= 20 000 -> fee > 0 -> test fails
++        long amount = 1 + random.nextInt(19_999);   // always below the 20 000 threshold
+         assertThat(new FeeCalculator().transferFee(of(amount), false)).isEqualByComparingTo("0");
+     }
+ }

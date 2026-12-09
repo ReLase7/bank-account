@@ -1,0 +1,12 @@
+diff --git a/src/main/java/kz/lab/bank/DailyLimitPolicy.java b/src/main/java/kz/lab/bank/DailyLimitPolicy.java
+index aaa130e..1ac8e67 100644
+--- a/src/main/java/kz/lab/bank/DailyLimitPolicy.java
++++ b/src/main/java/kz/lab/bank/DailyLimitPolicy.java
+@@ -46,7 +46,6 @@ public class DailyLimitPolicy {
+         LocalDate today = LocalDate.now(clock);
+         if (!today.equals(currentDay)) {
+             currentDay = today;
+-            spentToday.clear();
+         }
+     }
+ }

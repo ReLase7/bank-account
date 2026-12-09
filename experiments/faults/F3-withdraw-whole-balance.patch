@@ -1,0 +1,13 @@
+diff --git a/src/main/java/kz/lab/bank/Account.java b/src/main/java/kz/lab/bank/Account.java
+index 1b25c7a..a2780eb 100644
+--- a/src/main/java/kz/lab/bank/Account.java
++++ b/src/main/java/kz/lab/bank/Account.java
+@@ -29,7 +29,7 @@ public class Account {
+     public void withdraw(BigDecimal amount) {
+         BigDecimal value = Money.requirePositive(amount);
+         ensureActive();
+-        if (balance.compareTo(value) < 0) {
++        if (balance.compareTo(value) <= 0) {
+             throw new InsufficientFundsException("Insufficient funds on " + id);
+         }
+         balance = balance.subtract(value);

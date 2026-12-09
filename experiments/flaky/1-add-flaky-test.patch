@@ -1,0 +1,27 @@
+diff --git a/src/test/java/kz/lab/bank/TransferFeeFlakyTest.java b/src/test/java/kz/lab/bank/TransferFeeFlakyTest.java
+new file mode 100644
+index 0000000..8988647
+--- /dev/null
++++ b/src/test/java/kz/lab/bank/TransferFeeFlakyTest.java
+@@ -0,0 +1,21 @@
++package kz.lab.bank;
++
++import org.junit.jupiter.api.Tag;
++import org.junit.jupiter.api.Test;
++
++import java.util.Random;
++
++import static kz.lab.bank.Money.of;
++import static org.assertj.core.api.Assertions.assertThat;
++
++/** FLAKY on purpose (stage 7): random test data without a fixed seed. */
++@Tag("regression")
++class TransferFeeFlakyTest {
++    private final Random random = new Random();
++
++    @Test
++    void smallRandomTransferIsFree() {
++        long amount = 1 + random.nextInt(40_000);   // ~50% of runs >= 20 000 -> fee > 0 -> test fails
++        assertThat(new FeeCalculator().transferFee(of(amount), false)).isEqualByComparingTo("0");
++    }
++}

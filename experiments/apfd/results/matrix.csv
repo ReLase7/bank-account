@@ -1,0 +1,11 @@
+test,F1,F2,F3,F4,F5
+AccountTest#depositIncreasesBalance,0,0,0,0,0
+AccountTest#withdrawWholeBalanceIsAllowed,0,0,1,0,0
+AccountTest#withdrawMoreThanBalanceIsRejected,0,0,0,0,0
+FeeCalculatorTest#smallTransferIsFree,0,0,0,0,0
+FeeCalculatorTest#feeIsHalfPercentFromThreshold,1,0,0,0,0
+FeeCalculatorTest#feeIsCappedAtMaximum,0,1,0,0,0
+InterestCalculatorTest#secondTierGetsTwelvePercent,0,0,0,0,0
+DailyLimitPolicyTest#limitResetsOnNextDay,0,0,0,0,1
+AccountServiceTest#transferNeedsMoneyForFeeToo,1,0,0,1,0
+AccountServiceTest#transferMovesMoneyAndChargesFee,0,0,0,1,0
