@@ -71,7 +71,7 @@ public class BankWebApp {
             } else if (method.equals("POST") && path.equals("/open")) {
                 Map<String, String> form = form(ex);
                 Account acc = service.open(form.get("owner"), AccountType.valueOf(form.getOrDefault("type", "CURRENT")));
-                redirect(ex, "/account?id=" + acc.getId() + "&ok=" + enc("Account opened"));
+                redirect(ex, "/account?id=" + acc.getId() + "&ok=" + enc("Account created"));
             } else if (method.equals("POST") && path.startsWith("/account/")) {
                 accountAction(ex, path.substring("/account/".length()), form(ex));
             } else if (method.equals("GET") && path.startsWith("/api/accounts/")) {
