@@ -184,6 +184,10 @@
             <param>HTML</param>
             <param>XML</param>
           </outputFormats>
+          <!-- tests run against mutants must not pollute the Allure report (killed mutants = failed tests) -->
+          <jvmArgs>
+            <value>-Dallure.results.directory=${project.build.directory}/pit-allure-results</value>
+          </jvmArgs>
           <fullMutationMatrix>true</fullMutationMatrix>
           <timestampedReports>false</timestampedReports>
         </configuration>
