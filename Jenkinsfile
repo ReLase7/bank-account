@@ -30,7 +30,7 @@ pipeline {
 
     triggers {
         pollSCM('H/2 * * * *')   // Jenkins is local, GitHub cannot reach it -> poll the repository
-        cron('50 9 * * *')       // TEMPORARY for the schedule check (stage 5); variant 10 value: 'H 2 * * *'
+        cron('H 2 * * *')        // variant 10: every day, one fixed minute between 02:00 and 02:59
     }
 
     options {
